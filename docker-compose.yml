@@ -1,0 +1,17 @@
+services:
+  receiver:
+    build: .
+    ports:
+      - "2575:2575"
+      - "8080:8080"
+    command: receiver
+
+  sender:
+    build: .
+    # Sleep briefly to let the receiver bind its ports — depends_on only waits
+    # for the container to start, not for the application inside to be ready.
+    command: sh -c "sleep 2 && sender"
+    environment:
+      - RECEIVER_ADDR=receiver:2575
+    depends_on:
+      - receiver
